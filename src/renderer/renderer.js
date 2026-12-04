@@ -22,12 +22,14 @@ const world = {
 function resize() {
   world.W = canvas.width = window.innerWidth;
   world.H = canvas.height = window.innerHeight;
-  const dockH = Math.max(56, Math.round(world.H * 0.08));
+  const dockH = Math.max(48, Math.round(world.H * 0.07));
   // 地面积雪（屏幕最底部）
   world.groundPile = new Pile(0, world.H, world.W, Cfg.groundPileMax);
-  // Dock 积雪（底部中间区域；Windows 上对应任务栏，macOS 对应程序坞）
-  const dockW = world.W * 0.5;
-  world.dockPile = new Pile((world.W - dockW) / 2, world.H - dockH, dockW, Cfg.dockPileMax);
+  // 任务栏 / 程序坞积雪：Windows 贴底铺满整条任务栏，macOS 保留底部居中 Dock 区域
+  const onWin = window.desktop && window.desktop.platform === 'win32';
+  const dockW = onWin ? world.W : world.W * 0.5;
+  const dockX = onWin ? 0 : (world.W - dockW) / 2;
+  world.dockPile = new Pile(dockX, world.H - dockH, dockW, Cfg.dockPileMax);
   world.garland = new Garland(world.W);
   world.trees = [
     new ChristmasTree(world.W * 0.12, world.H - dockH),
