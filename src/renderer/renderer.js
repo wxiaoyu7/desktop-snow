@@ -16,28 +16,54 @@ const world = {
   sleigh: null,
   bursts: [],
   lastPlow: 0,
-  lastSleigh: 0
+  lastSleigh: 0,
+  taskbar: { top: 0, left: 0, right: 0, bottom: 0, edge: 'bottom', height: 0, width: 0 }
 };
 
 function resize() {
   world.W = canvas.width = window.innerWidth;
   world.H = canvas.height = window.innerHeight;
-  const dockH = Math.max(48, Math.round(world.H * 0.07));
-  // 地面积雪（屏幕最底部）
-  world.groundPile = new Pile(0, world.H, world.W, Cfg.groundPileMax);
-  // 任务栏 / 程序坞积雪：Windows 贴底铺满整条任务栏，macOS 保留底部居中 Dock 区域
   const onWin = window.desktop && window.desktop.platform === 'win32';
-  const dockW = onWin ? world.W : world.W * 0.5;
-  const dockX = onWin ? 0 : (world.W - dockW) / 2;
-  world.dockPile = new Pile(dockX, world.H - dockH, dockW, Cfg.dockPileMax);
+  const tb = world.taskbar;
+
+  // 地面积雪：以真实任务栏上沿为基准，Windows 上不把雪压进任务栏内部
+  const groundTop = onWin && tb.edge === 'bottom' && tb.height > 0
+    ? world.H - tb.height
+    : world.H;
+  world.groundPile = new Pile(0, groundTop, world.W, Cfg.groundPileMax);
+
+  // 任务栏 / 程序坞积雪：只铺在真实任务栏的上边缘一条；macOS 用底部居中 Dock 区域
+  if (onWin) {
+    if (tb.edge === 'bottom' && tb.height > 0) {
+      const dockH = Math.min(tb.height, Cfg.dockPileMax);
+      world.dockPile = new Pile(0, world.H - tb.height, world.W, dockH);
+    } else {
+      // 竖排 / 顶部任务栏：首版不画悬浮雪条，仅保留地面积雪
+      world.dockPile = new Pile(0, world.H, world.W, 1);
+    }
+  } else {
+    const dockH = Math.max(56, Math.round(world.H * 0.08));
+    const dockW = world.W * 0.5;
+    world.dockPile = new Pile((world.W - dockW) / 2, world.H - dockH, dockW, Cfg.dockPileMax);
+  }
+
   world.garland = new Garland(world.W);
   world.trees = [
-    new ChristmasTree(world.W * 0.12, world.H - dockH),
-    new ChristmasTree(world.W * 0.88, world.H - dockH)
+    new ChristmasTree(world.W * 0.12, groundTop),
+    new ChristmasTree(world.W * 0.88, groundTop)
   ];
-  world.plow = new Plow(world.W, world.H - dockH);
+  world.plow = new Plow(world.W, groundTop);
   world.sleigh = new SantaSleigh(world.W, world.H);
   seedBuddies();
+}
+
+// 启动时先取真实任务栏几何，再建场景
+async function init() {
+  if (window.desktop && window.desktop.getTaskbar) {
+    try { world.taskbar = await window.desktop.getTaskbar(); } catch (e) { /* 忽略，回退默认 */ }
+  }
+  resize();
+  requestAnimationFrame(frame);
 }
 
 // ---------- 雪花维护 ----------
@@ -228,7 +254,7 @@ function frame(now) {
     const onDock = world.dockPile.colAt(f.x) != null;
     const pile = onDock ? world.dockPile : world.groundPile;
     const c = pile.colAt(f.x);
-    const surfaceY = c != null ? pile.surface(c) : world.H;
+    const surfaceY = c != null ? pile.surface(c) : world.groundPile.topY;
     if (f.y >= surfaceY) {
       if (c != null) {
         pile.add(c, onDock ? 0.06 * Cfg.dockGain : 0.06);
@@ -300,5 +326,4 @@ function frame(now) {
 }
 
 window.addEventListener('resize', resize);
-resize();
-requestAnimationFrame(frame);
+init();

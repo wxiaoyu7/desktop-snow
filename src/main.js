@@ -5,6 +5,23 @@ let mainWindow = null;
 let tray = null;
 let isQuitting = false;
 
+// 读取 Windows 原生任务栏的位置与尺寸（对齐真实任务栏，而不是凭空画一条）
+function getTaskbarInsets() {
+  const display = screen.getPrimaryDisplay();
+  const work = display.workArea;
+  const size = display.size;
+  const insets = { top: 0, left: 0, right: 0, bottom: 0, edge: 'bottom', height: 0, width: 0 };
+  if (work.y > 0) insets.top = work.y;
+  if (work.x > 0) insets.left = work.x;
+  if (size.width - work.x - work.width > 0) insets.right = size.width - work.x - work.width;
+  if (size.height - work.y - work.height > 0) insets.bottom = size.height - work.y - work.height;
+  if (insets.bottom > 0) { insets.edge = 'bottom'; insets.height = insets.bottom; }
+  else if (insets.top > 0) { insets.edge = 'top'; insets.height = insets.top; }
+  else if (insets.left > 0) { insets.edge = 'left'; insets.width = insets.left; }
+  else if (insets.right > 0) { insets.edge = 'right'; insets.width = insets.right; }
+  return insets;
+}
+
 // 单实例锁：避免重复启动多个飘雪窗口
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) {
@@ -87,6 +104,9 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('open-external', (_e, url) => shell.openExternal(url));
+
+  // 把原生任务栏几何信息推给渲染层
+  ipcMain.handle('get-taskbar', () => getTaskbarInsets());
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
