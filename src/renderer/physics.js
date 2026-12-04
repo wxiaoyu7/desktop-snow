@@ -228,7 +228,7 @@ class Snowball {
     }
   }
 
-  tryStack(balls) {
+  tryStack(balls, world) {
     if (this.isSnowman || this.below) return false;
     for (const other of balls) {
       if (other === this || other.isSnowman || other.below) continue;
@@ -240,14 +240,14 @@ class Snowball {
         this.falling = false;
         this.y = other.y - other.r - this.r * 0.7;
         other.onTop = this;
-        this.checkSnowman(balls);
+        this.checkSnowman(balls, world);
         return true;
       }
     }
     return false;
   }
 
-  checkSnowman(balls) {
+  checkSnowman(balls, world) {
     // 三颗叠放 -> 合成雪人
     const bottom = this.below ? this.below.below || this.below : null;
     if (this.below && bottom) {

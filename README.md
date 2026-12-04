@@ -26,6 +26,9 @@
 # 安装依赖
 npm install
 
+# 国内网络若 Electron 二进制下载失败，可先指定镜像再安装：
+# ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/ npm install
+
 # 开发模式启动
 npm start
 ```

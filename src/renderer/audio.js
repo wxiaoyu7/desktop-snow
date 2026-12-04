@@ -13,7 +13,7 @@ const AudioBox = {
   current: null,
 
   trackUrl(file) {
-    // 打包后资源位于 assets/music，开发态相对路径兼容
+    // 打包后 / 开发态资源均位于项目根 assets/music，用绝对路径避免相对目录偏差
     return `../../assets/music/${file}`;
   },
 

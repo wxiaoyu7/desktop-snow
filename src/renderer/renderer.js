@@ -138,7 +138,7 @@ window.addEventListener('mouseup', () => {
     b.dragging = false;
     b.drop(b.vx, b.vy);
     // 尝试叠放
-    b.tryStack(world.balls);
+    b.tryStack(world.balls, world);
     pointer.draggingBall = null;
   }
   if (pointer.draggingBuddy) {
@@ -149,12 +149,26 @@ window.addEventListener('mouseup', () => {
 
 // ---------- 面板 ----------
 const panel = document.getElementById('panel');
+const trigger = document.getElementById('panel-trigger');
+
+function refreshMouseMode() {
+  // 面板打开时需要接收鼠标；仅面板关闭时把鼠标事件穿透到桌面
+  const interactive = !panel.classList.contains('hidden');
+  if (window.desktop) window.desktop.setIgnoreMouse(!interactive);
+}
+
 document.getElementById('panel-trigger').addEventListener('click', (e) => {
   e.stopPropagation();
   panel.classList.toggle('hidden');
+  refreshMouseMode();
 });
-document.getElementById('panel-close').addEventListener('click', () => panel.classList.add('hidden'));
-window.addEventListener('keydown', (e) => { if (e.key === 'Escape') panel.classList.add('hidden'); });
+document.getElementById('panel-close').addEventListener('click', () => {
+  panel.classList.add('hidden');
+  refreshMouseMode();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { panel.classList.add('hidden'); refreshMouseMode(); }
+});
 
 function bindRange(id, valId, key, fmt = (v) => v) {
   const el = document.getElementById(id);
@@ -183,7 +197,10 @@ document.getElementById('music-track').addEventListener('change', (e) => {
 
 // 托盘菜单唤起面板
 if (window.desktop) {
-  window.desktop.onTogglePanel(() => panel.classList.toggle('hidden'));
+  window.desktop.onTogglePanel(() => {
+    panel.classList.toggle('hidden');
+    refreshMouseMode();
+  });
 }
 
 // ---------- 主循环 ----------
