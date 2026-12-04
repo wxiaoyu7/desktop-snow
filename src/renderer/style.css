@@ -1,0 +1,119 @@
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+  user-select: none;
+}
+
+#snow-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* ---------- 右上角雪花入口 ---------- */
+.panel-trigger {
+  position: fixed;
+  top: 12px;
+  right: 16px;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 10px;
+  background: rgba(30, 36, 52, 0.55);
+  color: #fff;
+  font-size: 18px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  z-index: 9000;
+  pointer-events: auto;
+}
+.panel-trigger:hover { background: rgba(30, 36, 52, 0.8); }
+
+/* ---------- 控制面板 ---------- */
+.panel {
+  position: fixed;
+  top: 56px;
+  right: 16px;
+  width: 300px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  background: rgba(24, 29, 44, 0.82);
+  color: #eef2ff;
+  border-radius: 18px;
+  padding: 16px;
+  backdrop-filter: blur(16px);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  z-index: 9500;
+  pointer-events: auto;
+}
+.panel.hidden { display: none; }
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.panel-title { font-size: 15px; font-weight: 600; }
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: #cbd5e1;
+  font-size: 20px;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.group { margin-bottom: 14px; }
+.group h3 {
+  font-size: 12px;
+  color: #93a4c8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+label {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 10px;
+  color: #dbe4f5;
+}
+label span { float: right; color: #9fb4dd; font-variant-numeric: tabular-nums; }
+
+input[type="range"] {
+  width: 100%;
+  margin-top: 6px;
+  accent-color: #7dd3fc;
+}
+
+.switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.switch input { accent-color: #7dd3fc; width: 16px; height: 16px; }
+
+select {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.08);
+  color: #eef2ff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.panel-footer {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #8496bd;
+}

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' file:; style-src 'self' 'unsafe-inline'; script-src 'self'" />
+  <title>SnowTale Desktop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 全屏透明飘雪画布：置顶于所有窗口之上 -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- 控制面板（默认隐藏，点击托盘图标或右上角雪花按钮呼出） -->
+  <div id="panel" class="panel hidden">
+    <div class="panel-header">
+      <span class="panel-title">❄︎ SnowTale 控制面板</span>
+      <button id="panel-close" class="icon-btn" title="收起">×</button>
+    </div>
+
+    <section class="group">
+      <h3>天气</h3>
+      <label>雪势 <span id="flake-val">340</span>
+        <input type="range" id="flake-count" min="40" max="950" step="10" value="340" />
+      </label>
+      <label>雪花大小 <span id="size-val">1.00</span>
+        <input type="range" id="flake-size" min="0.55" max="1.65" step="0.05" value="1.0" />
+      </label>
+      <label>风向 <span id="wind-val">0</span>
+        <input type="range" id="wind" min="-1" max="1" step="0.05" value="0" />
+      </label>
+      <label>积雪厚度 <span id="drift-val">24</span>
+        <input type="range" id="drift" min="10" max="48" step="1" value="24" />
+      </label>
+    </section>
+
+    <section class="group">
+      <h3>互动</h3>
+      <label class="switch"><input type="checkbox" id="snowballs-on" checked /> 雪球 / 雪人</label>
+      <label class="switch"><input type="checkbox" id="buddies-on" checked /> 圣诞伙伴</label>
+      <label class="switch"><input type="checkbox" id="plow-on" checked /> 铲雪车</label>
+      <label class="switch"><input type="checkbox" id="garland-on" checked /> 彩灯串</label>
+      <label class="switch"><input type="checkbox" id="music-on" /> 圣诞八音盒</label>
+    </section>
+
+    <section class="group">
+      <h3>音乐</h3>
+      <select id="music-track">
+        <option value="We Wish You.mp3">We Wish You a Merry Christmas</option>
+        <option value="Jingle Bells.mp3">Jingle Bells</option>
+        <option value="Deck the Halls B.mp3">Deck the Halls B</option>
+        <option value="Silent Night.mp3">Silent Night</option>
+        <option value="Dance Of The Sugar Plum Fairies.mp3">Dance of the Sugar Plum Fairies</option>
+      </select>
+    </section>
+
+    <div class="panel-footer">
+      <span class="hint">拖动雪球可抛起；三颗叠放合成雪人</span>
+    </div>
+  </div>
+
+  <!-- 右上角常驻雪花入口（点击呼出面板） -->
+  <button id="panel-trigger" class="panel-trigger" title="SnowTale 设置">❄︎</button>
+
+  <script src="config.js"></script>
+  <script src="physics.js"></script>
+  <script src="buddies.js"></script>
+  <script src="festive.js"></script>
+  <script src="audio.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

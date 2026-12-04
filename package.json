@@ -1,0 +1,70 @@
+{
+  "name": "snowtale-desktop",
+  "productName": "SnowTale Desktop",
+  "version": "1.0.0",
+  "description": "跨平台（Windows + macOS）桌面飘雪与圣诞桌面宠物，Electron 重写版，衍生自 zeyu-snowtale/SnowTale。",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:mac": "electron-builder --mac dmg",
+    "build:all": "electron-builder --win nsis --mac dmg",
+    "dist": "electron-builder"
+  },
+  "author": {
+    "name": "your-github-name"
+  },
+  "license": "MIT",
+  "keywords": [
+    "snow",
+    "christmas",
+    "desktop",
+    "desktop-pet",
+    "electron",
+    "windows",
+    "macos"
+  ],
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.snowtale.desktop",
+    "productName": "SnowTale Desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "assets/**/*",
+      "!**/*.{md,map}"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64", "arm64"]
+        }
+      ],
+      "nsis": {
+        "oneClick": false,
+        "allowToChangeInstallationDirectory": true,
+        "createDesktopShortcut": true
+      }
+    },
+    "mac": {
+      "category": "Public Utilities",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": ["arm64", "x64"]
+        }
+      ],
+      "minimumSystemVersion": "13.0"
+    },
+    "linux": {
+      "target": "AppImage",
+      "category": "Utility"
+    }
+  }
+}
