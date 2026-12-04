@@ -26,33 +26,36 @@ function resize() {
   const onWin = window.desktop && window.desktop.platform === 'win32';
   const tb = world.taskbar;
 
-  // 地面积雪：以真实任务栏上沿为基准，Windows 上不把雪压进任务栏内部
-  const groundTop = onWin && tb.edge === 'bottom' && tb.height > 0
-    ? world.H - tb.height
-    : world.H;
-  world.groundPile = new Pile(0, groundTop, world.W, Cfg.groundPileMax);
-
-  // 任务栏 / 程序坞积雪：只铺在真实任务栏的上边缘一条；macOS 用底部居中 Dock 区域
   if (onWin) {
+    // Windows：只在原生任务栏上沿保留一条薄雪，不再单独画地面积雪带，避免出现悬空白边
+    const barTop = tb.edge === 'bottom' && tb.height > 0 ? world.H - tb.height : world.H;
+    world.groundPile = new Pile(0, barTop, world.W, 1);
     if (tb.edge === 'bottom' && tb.height > 0) {
-      const dockH = Math.min(tb.height, Cfg.dockPileMax);
-      world.dockPile = new Pile(0, world.H - tb.height, world.W, dockH);
+      // 任务栏积雪：最大厚度限制为一条薄边，不覆盖任务栏内部
+      world.dockPile = new Pile(0, barTop, world.W, Math.min(14, Cfg.dockPileMax));
     } else {
-      // 竖排 / 顶部任务栏：首版不画悬浮雪条，仅保留地面积雪
       world.dockPile = new Pile(0, world.H, world.W, 1);
     }
+    world.garland = new Garland(world.W);
+    world.trees = [
+      new ChristmasTree(world.W * 0.12, barTop),
+      new ChristmasTree(world.W * 0.88, barTop)
+    ];
+    world.plow = new Plow(world.W, barTop);
   } else {
+    // macOS：底部地面积雪 + 居中程序坞积雪
+    world.groundPile = new Pile(0, world.H, world.W, Cfg.groundPileMax);
     const dockH = Math.max(56, Math.round(world.H * 0.08));
     const dockW = world.W * 0.5;
     world.dockPile = new Pile((world.W - dockW) / 2, world.H - dockH, dockW, Cfg.dockPileMax);
+    world.garland = new Garland(world.W);
+    world.trees = [
+      new ChristmasTree(world.W * 0.12, world.H - dockH),
+      new ChristmasTree(world.W * 0.88, world.H - dockH)
+    ];
+    world.plow = new Plow(world.W, world.H - dockH);
   }
 
-  world.garland = new Garland(world.W);
-  world.trees = [
-    new ChristmasTree(world.W * 0.12, groundTop),
-    new ChristmasTree(world.W * 0.88, groundTop)
-  ];
-  world.plow = new Plow(world.W, groundTop);
   world.sleigh = new SantaSleigh(world.W, world.H);
   seedBuddies();
 }
@@ -265,9 +268,10 @@ function frame(now) {
     }
   }
 
-  // 3. 铲雪车自动出动
+  // 3. 铲雪车自动出动（按任务栏积雪填充度判断）
   if (Cfg.plowEnabled && !world.plow.active) {
-    const fill = world.groundPile.total() / (world.groundPile.maxH * world.groundPile.count);
+    const pile = world.dockPile.maxH > 1 ? world.dockPile : world.groundPile;
+    const fill = pile.total() / (pile.maxH * pile.count);
     if (fill > Cfg.cleanupThreshold || tSec - world.lastPlow > Cfg.sweepInterval) {
       world.plow.start();
       world.lastPlow = tSec;

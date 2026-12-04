@@ -91,8 +91,8 @@ class Pile {
         else ctx.lineTo(p.x, p.y);
       } else started = false;
     }
-    ctx.strokeStyle = 'rgba(255, 219, 133, 0.72)';
-    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = 'rgba(255, 219, 133, 0.35)';
+    ctx.lineWidth = 1.4;
     ctx.lineCap = 'round';
     ctx.stroke();
   }
