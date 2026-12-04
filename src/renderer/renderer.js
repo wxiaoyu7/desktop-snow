@@ -27,15 +27,10 @@ function resize() {
   const tb = world.taskbar;
 
   if (onWin) {
-    // Windows：只在原生任务栏上沿保留一条薄雪，不再单独画地面积雪带，避免出现悬空白边
+    // Windows：不画虚拟积雪带，雪花直接落在原生任务栏上沿；积雪高度图压平（maxH=1，不渲染成条）
     const barTop = tb.edge === 'bottom' && tb.height > 0 ? world.H - tb.height : world.H;
     world.groundPile = new Pile(0, barTop, world.W, 1);
-    if (tb.edge === 'bottom' && tb.height > 0) {
-      // 任务栏积雪：最大厚度限制为一条薄边，不覆盖任务栏内部
-      world.dockPile = new Pile(0, barTop, world.W, Math.min(14, Cfg.dockPileMax));
-    } else {
-      world.dockPile = new Pile(0, world.H, world.W, 1);
-    }
+    world.dockPile = new Pile(0, barTop, world.W, 1);
     world.garland = new Garland(world.W);
     world.trees = [
       new ChristmasTree(world.W * 0.12, barTop),
@@ -254,12 +249,14 @@ function frame(now) {
   // 2. 雪花更新与落地
   for (const f of world.flakes) {
     f.update(dt, tSec, world.W, world.H);
+    const onWin = window.desktop && window.desktop.platform === 'win32';
     const onDock = world.dockPile.colAt(f.x) != null;
     const pile = onDock ? world.dockPile : world.groundPile;
     const c = pile.colAt(f.x);
     const surfaceY = c != null ? pile.surface(c) : world.groundPile.topY;
     if (f.y >= surfaceY) {
-      if (c != null) {
+      // Windows 不堆积虚拟雪条：雪花碰到任务栏上沿即回收；macOS 正常堆雪
+      if (c != null && !onWin) {
         pile.add(c, onDock ? 0.06 * Cfg.dockGain : 0.06);
         worldStats.flakesLanded++;
       }
